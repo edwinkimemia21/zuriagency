@@ -1,0 +1,229 @@
+"use client"
+
+import { useState, FormEvent, useEffect, Suspense } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { Eye, EyeOff, Smartphone, AlertCircle, CheckCircle2, Loader2 } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { MpesaTillNote } from "@/components/mpesa-till-note"
+import { usePublicSettings } from "@/hooks/use-public-settings"
+import { rememberPendingSignup } from "@/lib/pending-signup"
+
+function RegisterForm() {
+  const router = useRouter()
+  const { membershipFee } = usePublicSettings()
+  const feeLabel = membershipFee.toLocaleString("en-KE")
+  const [showPassword, setShowPassword] = useState(false)
+  const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", referral: "" })
+  const [error, setError] = useState("")
+  const [success, setSuccess] = useState("")
+  const [loading, setLoading] = useState(false)
+  const [refParam, setRefParam] = useState("")
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const ref = params.get("ref") || localStorage.getItem("ref")
+    if (ref) {
+      setRefParam(ref)
+      localStorage.setItem("ref", ref)
+    }
+  }, [])
+
+  const referralCode = refParam || form.referral
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault()
+    setError("")
+    setSuccess("")
+
+    if (!form.name.trim()) {
+      setError("Full name is required")
+      return
+    }
+    if (!form.email.trim()) {
+      setError("Email is required")
+      return
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setError("Enter a valid email address")
+      return
+    }
+    if (!form.phone || !form.password) {
+      setError("Phone and password are required")
+      return
+    }
+    if (form.password.length < 6) {
+      setError("Password must be at least 6 characters")
+      return
+    }
+
+    const phoneClean = form.phone.replace(/[\s\-]/g, "")
+    if (!/^0[17]\d{8}$/.test(phoneClean)) {
+      setError("Phone must be a valid Kenyan number starting with 07 or 01 (e.g. 0712345678)")
+      return
+    }
+
+    setLoading(true)
+    try {
+      const res = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          phone: phoneClean,
+          password: form.password,
+          referralCode: referralCode || undefined,
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setError(data.error || "Registration failed")
+        return
+      }
+
+      // Keep the sign-in details for this tab only so the waiting page can
+      // create the session automatically once the payment completes.
+      rememberPendingSignup(form.email, form.password)
+
+      router.push(
+        `/register/waiting?checkout=${encodeURIComponent(data.checkoutRequestId || "")}` +
+          `&phone=${encodeURIComponent(data.phone || phoneClean)}` +
+          `&reference=${encodeURIComponent(data.reference || "")}` +
+          `&amount=${encodeURIComponent(String(data.amount || membershipFee))}`
+      )
+    } catch {
+      setError("Network error. Please try again.")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="min-h-[calc(100svh-34px)] sm:min-h-[calc(100svh-38px)] bg-lux-cream flex flex-col items-center justify-center p-4 relative overflow-hidden">
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-lux-navy/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-lux-gold/10 rounded-full blur-3xl" />
+      </div>
+
+      <Link href="/" className="flex items-center gap-3 mb-8">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-lux-navy shadow-lg shadow-lux-navy/20">
+          <span className="font-heading font-bold text-white text-xl">A</span>
+        </div>
+        <span className="font-heading font-bold text-2xl text-lux-navy">
+          Zuri<span className="text-lux-gold">Agency</span>
+        </span>
+      </Link>
+
+      <Card className="w-full max-w-lg border-lux-gold/20 shadow-2xl glass card-lift">
+        <CardHeader className="text-center pb-2">
+          <CardTitle className="font-heading text-2xl text-lux-navy">Create Your Account</CardTitle>
+          <CardDescription className="text-lux-text-light">
+            Join Zuri Agency and start earning referral commissions
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4 pt-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {error && (
+              <div className="flex items-center gap-2 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                {error}
+              </div>
+            )}
+            {success && (
+              <div className="flex items-center gap-2 rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700">
+                <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
+                {success}
+              </div>
+            )}
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="name" className="text-lux-text">Full Name <span className="text-red-500">*</span></Label>
+                <Input id="name" placeholder="John Doe" required className="border-lux-gold/20 input-glow" value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="phone" className="text-lux-text">Phone Number <span className="text-red-500">*</span></Label>
+                <Input id="phone" type="tel" placeholder="0712345678" required className="border-lux-gold/20 input-glow" value={form.phone} onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))} />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-lux-text">Email Address <span className="text-red-500">*</span></Label>
+              <Input id="email" type="email" placeholder="you@example.com" required className="border-lux-gold/20 input-glow" value={form.email} onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))} />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="password" className="text-lux-text">Password <span className="text-red-500">*</span></Label>
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Min. 8 characters"
+                  className="border-lux-gold/20 focus-visible:border-lux-gold input-glow pr-10"
+                  value={form.password}
+                  onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
+                />
+                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-lux-text-light hover:text-lux-navy transition-colors">
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="referral" className="text-lux-text">Referral Code {refParam ? "" : <span className="text-lux-text-light font-normal">(optional)</span>}</Label>
+              {refParam ? (
+                <div className="flex items-center gap-2 rounded-lg border border-lux-gold/20 bg-lux-gold-pale/50 px-4 py-2.5 text-sm text-lux-navy font-medium">
+                  <CheckCircle2 className="h-4 w-4 text-lux-gold flex-shrink-0" />
+                  {refParam}
+                </div>
+              ) : (
+                <Input id="referral" placeholder="Enter referrer's code" className="border-lux-gold/20 input-glow" value={form.referral} onChange={(e) => setForm((p) => ({ ...p, referral: e.target.value }))} />
+              )}
+            </div>
+
+            <div className="rounded-xl bg-lux-gold-pale border border-lux-gold/20 p-4">
+              <div className="flex items-start gap-3">
+                <Smartphone className="h-5 w-5 text-lux-gold mt-0.5 flex-shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <p className="font-heading font-semibold text-sm text-lux-navy">One-Time Membership Fee</p>
+                  <p className="text-sm text-lux-text-light mt-1">
+                    Pay <strong className="text-lux-navy">KES {feeLabel}</strong> via M-Pesa STK Push to activate your account and start earning. Get <strong className="text-lux-gold">KES 500 airtime bonus</strong> instantly.
+                  </p>
+                  <MpesaTillNote className="mt-2 text-lux-text-light" />
+                </div>
+              </div>
+            </div>
+
+            <Button type="submit" disabled={loading} className="w-full bg-lux-gold hover:bg-lux-gold-dark text-white font-heading font-bold h-11 rounded-lg shadow-lg shadow-lux-gold/25 hover:shadow-xl transition-all btn-shine">
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Smartphone className="h-4 w-4" />}
+              {loading ? "Sending M-Pesa Prompt..." : `Pay KES ${feeLabel} via M-Pesa`}
+            </Button>
+          </form>
+
+          <p className="text-center text-sm text-lux-text-light pt-2">
+            Already have an account?{" "}
+            <Link href="/login" className="text-lux-gold hover:text-lux-gold-dark font-semibold transition-colors">
+              Sign in
+            </Link>
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-[calc(100svh-34px)] sm:min-h-[calc(100svh-38px)] bg-lux-cream flex items-center justify-center">
+        <div className="text-lux-navy font-heading">Loading...</div>
+      </div>
+    }>
+      <RegisterForm />
+    </Suspense>
+  )
+}

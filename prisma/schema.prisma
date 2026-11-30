@@ -1,0 +1,226 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String?
+  email        String?  @unique
+  phone        String   @unique
+  password     String?
+  role         String   @default("member")
+  referralCode String   @unique
+  referredBy   String?
+  mpesaNumber  String?
+  status       String   @default("active")
+  emailVerified DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  referrals     Referral[]    @relation("Referrer")
+  referees      Referral[]    @relation("Referee")
+  commissions   Commission[]
+  transactions  Transaction[]
+  payoutMethods PayoutMethod[]
+  payouts       Payout[]
+  quizAttempts  QuizAttempt[]
+  promotedOrders Order[] @relation("PromotedOrders")
+  purchasedOrders Order[] @relation("PurchasedOrders")
+}
+
+model Referral {
+  id         String   @id @default(cuid())
+  referrerId String
+  refereeId  String   @unique
+  status     String   @default("pending")
+  level      Int      @default(1)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  referrer    User         @relation("Referrer", fields: [referrerId], references: [id])
+  referee     User         @relation("Referee", fields: [refereeId], references: [id])
+  commissions Commission[]
+}
+
+model Commission {
+  id          String   @id @default(cuid())
+  userId      String
+  referralId  String?
+  amount      Float
+  type        String
+  status      String   @default("pending")
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id])
+  referral Referral? @relation(fields: [referralId], references: [id])
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  userId      String
+  type        String
+  amount      Float
+  status      String   @default("pending")
+  reference   String?
+  description String?
+  metadata    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model PayoutMethod {
+  id         String   @id @default(cuid())
+  userId     String
+  type       String   @default("mpesa")
+  phone      String
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Payout {
+  id          String   @id @default(cuid())
+  userId      String
+  amount      Float
+  status      String   @default("pending")
+  method      String   @default("mpesa")
+  phone       String
+  reference   String?
+  description String?
+  approvedBy  String?
+  approvedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Setting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
+
+model QuizAttempt {
+  id           String   @id @default(cuid())
+  userId       String
+  questionId   String
+  quizDate     String
+  slot         Int
+  selected     Int
+  isCorrect    Boolean
+  reward       Float    @default(0)
+  commissionId String?
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId, quizDate])
+  @@unique([userId, quizDate, slot])
+  @@index([userId, quizDate])
+}
+
+model MpesaTransaction {
+  id            String   @id @default(cuid())
+  userId        String?
+  phone         String
+  amount        Float
+  reference     String   @unique
+  resultCode    String?
+  resultDesc    String?
+  merchantRequestId String?
+  checkoutRequestId String?
+  status        String   @default("pending")
+  type          String
+  metadata      String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  description    String   @default("")
+  category       String   @default("general")
+  price          Float
+  compareAtPrice Float?
+  imageUrl       String?
+  stock          Int      @default(100)
+  isActive       Boolean  @default(true)
+  featured       Boolean  @default(false)
+  commissionRate Float    @default(0.08)
+  warranty       String?  @default("12 months warranty")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  orderItems OrderItem[]
+
+  @@index([isActive, featured])
+  @@index([category])
+}
+
+model Order {
+  id                String   @id @default(cuid())
+  orderNumber       String   @unique
+  buyerName         String
+  buyerPhone        String
+  buyerCounty       String?
+  buyerTown         String?
+  deliveryAddress   String?
+  buyerUserId       String?
+  referralCode      String?
+  referrerId        String?
+  subtotal          Float
+  deliveryFee       Float    @default(0)
+  total             Float
+  status            String   @default("pending")
+  paymentMethod     String   @default("mpesa")
+  paymentRef        String?
+  checkoutRequestId String?
+  commissionAmount  Float    @default(0)
+  commissionStatus  String   @default("none")
+  commissionId      String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  items    OrderItem[]
+  referrer User? @relation("PromotedOrders", fields: [referrerId], references: [id])
+  buyerUser User? @relation("PurchasedOrders", fields: [buyerUserId], references: [id])
+
+  @@index([referrerId])
+  @@index([buyerUserId])
+  @@index([status])
+  @@index([orderNumber])
+}
+
+model OrderItem {
+  id                      String @id @default(cuid())
+  orderId                 String
+  productId               String
+  quantity                Int
+  priceAtPurchase         Float
+  commissionRateAtPurchase Float @default(0.08)
+  productName             String @default("")
+  createdAt               DateTime @default(now())
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+

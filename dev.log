@@ -1,0 +1,59 @@
+▲ Next.js 16.2.12 (webpack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.100.31:3000
+- Environments: .env
+✓ Ready in 1447ms
+
+○ Compiling /shop ...
+ GET /shop 200 in 9.6s (next.js: 8.4s, application-code: 1256ms)
+[browser] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <HotReload globalError={[...]} webSocket={WebSocket} staticIndicatorState={{pathname:null, ...}}>
+      <AppDevOverlayErrorBoundary globalError={[...]}>
+        <ReplaySsrOnlyErrors>
+        <DevRootHTTPAccessFallbackBoundary>
+          <HTTPAccessFallbackBoundary notFound={<NotAllowedRootHTTPFallbackError>}>
+            <HTTPAccessFallbackErrorBoundary pathname="/shop" notFound={<NotAllowedRootHTTPFallbackError>} ...>
+              <RedirectBoundary>
+                <RedirectErrorBoundary router={{...}}>
+                  <Head>
+                  <__next_root_layout_boundary__>
+                    <SegmentViewNode type="layout" pagePath="layout.tsx">
+                      <SegmentTrieNode>
+                      <link>
+                      <RootLayout>
+                        <html lang="en" suppressHydrationWarning={true}>
+                          <body
+                            className="__variable_8eaea4 __variable_8c25df antialiased bg-background text-foreground f..."
+-                           cz-shortcut-listen="true"
+                          >
+                  ...
+ 
+○ Compiling /api/products ...
+ GET /api/products? 200 in 9.5s (next.js: 4.3s, application-code: 5.2s)
+ GET /shop/redmi-13c-128gb 200 in 5.2s (next.js: 5.0s, application-code: 175ms)
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+○ Compiling /api/products/[slug] ...
+ GET /api/shop/stats 401 in 4.5s (next.js: 4.4s, application-code: 66ms)
+ GET /api/shop/stats 401 in 38ms (next.js: 4ms, application-code: 34ms)
+ GET /api/products/redmi-13c-128gb 200 in 8.2s (next.js: 5.6s, application-code: 2.5s)
+ GET /api/products/redmi-13c-128gb 200 in 2.5s (next.js: 216ms, application-code: 2.3s)
+ GET /api/products? 200 in 2.5s (next.js: 24ms, application-code: 2.5s)
+ GET /api/products? 200 in 1825ms (next.js: 7ms, application-code: 1817ms)
+ GET /shop 200 in 511ms (next.js: 368ms, application-code: 144ms)
+ GET /shop 200 in 120ms (next.js: 10ms, application-code: 110ms)
+ GET /shop 200 in 2.2s (next.js: 20ms, application-code: 2.2s)
+ GET /shop 200 in 256ms (next.js: 138ms, application-code: 118ms)
+ GET /shop 200 in 48ms (next.js: 6ms, application-code: 42ms)
+ GET /api/products? 200 in 7.2s (next.js: 2.8s, application-code: 4.4s)
