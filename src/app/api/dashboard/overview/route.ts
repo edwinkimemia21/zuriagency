@@ -78,7 +78,7 @@ export async function GET(request: NextRequest) {
       process.env.NEXT_PUBLIC_APP_URL ||
       (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) ||
       (request.headers.get("x-forwarded-host") ? `https://${request.headers.get("x-forwarded-host")}` : null) ||
-      "https://zuriweb.vercel.app"
+      "https://www.zuriagency.co.ke"
     const referralLink = `${baseUrl}/ref/${user.referralCode}`
 
     // Auto-unlock bonus if eligible (safety net)

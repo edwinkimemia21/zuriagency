@@ -31,10 +31,19 @@ declare module "next-auth/jwt" {
 }
 
 if (!process.env.NEXTAUTH_SECRET) {
-  process.env.NEXTAUTH_SECRET = "zuri-agency-dev-secret-change-in-production-32chars"
+  // Never use a hardcoded secret in production - sessions would be forgeable
+  // and would break across deployments. Fail fast so Vercel logs show it.
+  if (process.env.NODE_ENV === "production") {
+    console.error("FATAL: NEXTAUTH_SECRET is not set")
+  } else {
+    process.env.NEXTAUTH_SECRET = "zuri-agency-dev-secret-change-in-production-32chars"
+  }
 }
 if (!process.env.NEXTAUTH_URL) {
-  process.env.NEXTAUTH_URL = process.env.NEXT_PUBLIC_APP_URL || "https://zuriagency.co.ke"
+  process.env.NEXTAUTH_URL =
+    process.env.NEXT_PUBLIC_APP_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) ||
+    "https://www.zuriagency.co.ke"
 }
 
 export const authOptions: NextAuthOptions = {
