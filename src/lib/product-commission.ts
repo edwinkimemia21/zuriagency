@@ -17,10 +17,14 @@ export async function createProductCommission(orderId: string) {
     return null;
   }
 
+  // Whole shillings only — round up (also normalizes quotes written
+  // before whole-number rounding was enforced).
+  const amount = Math.ceil(order.commissionAmount);
+
   const commission = await db.commission.create({
     data: {
       userId: order.referrerId,
-      amount: order.commissionAmount,
+      amount,
       type: "product_sale",
       status: "pending",
       description: `Product sale commission - Order ${order.orderNumber} (paid, pending delivery)`,
@@ -38,7 +42,7 @@ export async function createProductCommission(orderId: string) {
   });
   await db.order.update({
     where: { id: orderId },
-    data: { commissionId: commission.id, commissionStatus: "pending" },
+    data: { commissionId: commission.id, commissionStatus: "pending", commissionAmount: amount },
   });
   return commission;
 }
