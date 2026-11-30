@@ -137,7 +137,7 @@ export default function ShopPage() {
           {[
             { t: "Pay with M-Pesa", d: "STK push to your phone. Pay on delivery available outside Nairobi." },
             { t: "Warranty + Receipt", d: "Every order gets an invoice, warranty card and order tracking number." },
-            { t: "Real business, real stock", d: "Nairobi pickup available. WhatsApp support Mon–Sat 8am–8pm." },
+            { t: "Real business, real stock", d: "Nairobi pickup available. Email support Mon–Sat 8am–8pm." },
           ].map((x) => (
             <Card key={x.t} className="border-lux-gold/15">
               <CardContent className="p-5">

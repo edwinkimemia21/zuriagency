@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck, Receipt, Truck, Store, Phone, Mail } from "lucide-react";
+import { ArrowLeft, ShieldCheck, Receipt, Truck, Store, Mail } from "lucide-react";
 
 export default function AboutPage() {
   return (
@@ -37,8 +37,7 @@ export default function AboutPage() {
           <h2 className="font-heading text-xl font-bold text-lux-navy mb-3">Business & support</h2>
           <ul className="text-sm text-lux-text space-y-2">
             <li><strong>Business:</strong> Zuri Agency — Nairobi, Kenya</li>
-            <li className="flex items-center gap-2"><Mail className="h-4 w-4" /> info@zuriagency.co.ke</li>
-            <li className="flex items-center gap-2"><Phone className="h-4 w-4" /> <a href="tel:+254753728292" className="text-lux-gold-dark font-semibold">+254 753 728292</a> (Mon–Sat 8am–8pm EAT)</li>
+            <li className="flex items-center gap-2"><Mail className="h-4 w-4" /> info@zuriagency.co.ke (Mon–Sat 8am–8pm EAT)</li>
             <li><strong>Payments:</strong> M-Pesa STK Push only (no cash on delivery). Payouts to member M-Pesa.</li>
             <li><strong>How promoters earn:</strong> share your link like <code className="bg-gray-100 px-1 rounded">/shop/[product]?ref=YOURCODE</code>. Commission approves after delivery and becomes withdrawable with other earnings.</li>
           </ul>

@@ -1,12 +1,12 @@
 "use client"
 
 import Link from "next/link"
-import { MessageCircle, Mail, Phone, HelpCircle, ArrowRight, ThumbsUp, XCircle, CheckCircle2, Lightbulb, ChevronDown } from "lucide-react"
+import { MessageCircle, Mail, HelpCircle, ArrowRight, ThumbsUp, XCircle, CheckCircle2, Lightbulb, ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
-import { FadeIn, FadeInScale, WhatsAppIcon } from "@/components/landing/shared"
+import { FadeIn, FadeInScale } from "@/components/landing/shared"
 import { cn } from "@/lib/utils"
 
 const faqs = [
@@ -259,22 +259,8 @@ export default function FaqPageContent() {
             </p>
           </FadeIn>
 
-          <div className="grid sm:grid-cols-3 gap-6 lg:gap-8 max-w-5xl mx-auto">
+          <div className="grid gap-6 lg:gap-8 max-w-xl mx-auto">
             <FadeInScale delay={0}>
-              <Card className="border-0 shadow-md h-full text-center">
-                <CardContent className="p-8">
-                  <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-[#25D366]/10 text-[#25D366] mb-5">
-                    <MessageCircle className="h-7 w-7" />
-                  </div>
-                  <h3 className="font-heading font-bold text-xl text-lux-navy mb-3">WhatsApp Response</h3>
-                  <p className="text-3xl font-heading font-extrabold text-lux-gold-dark mb-2">&lt; 5 Minutes</p>
-                  <p className="text-sm text-lux-text-light leading-relaxed">
-                    During business hours, we typically respond within minutes. Our team monitors WhatsApp closely because we know that when you have a question, you want an answer immediately, not tomorrow.
-                  </p>
-                </CardContent>
-              </Card>
-            </FadeInScale>
-            <FadeInScale delay={80}>
               <Card className="border-0 shadow-md h-full text-center">
                 <CardContent className="p-8">
                   <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-lux-gold-pale text-lux-gold-dark mb-5">
@@ -283,21 +269,7 @@ export default function FaqPageContent() {
                   <h3 className="font-heading font-bold text-xl text-lux-navy mb-3">Email Response</h3>
                   <p className="text-3xl font-heading font-extrabold text-lux-gold-dark mb-2">&lt; 24 Hours</p>
                   <p className="text-sm text-lux-text-light leading-relaxed">
-                    Most emails are answered within a few hours, but we guarantee a response within 24 hours at the latest. If you need faster help, WhatsApp is always the better option for urgent matters.
-                  </p>
-                </CardContent>
-              </Card>
-            </FadeInScale>
-            <FadeInScale delay={160}>
-              <Card className="border-0 shadow-md h-full text-center">
-                <CardContent className="p-8">
-                  <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-lux-navy/10 text-lux-navy mb-5">
-                    <Phone className="h-7 w-7" />
-                  </div>
-                  <h3 className="font-heading font-bold text-xl text-lux-navy mb-3">Phone Support</h3>
-                  <p className="text-3xl font-heading font-extrabold text-lux-gold-dark mb-2">Mon-Fri, 8-6</p>
-                  <p className="text-sm text-lux-text-light leading-relaxed">
-                    Speak directly with a team member during business hours. For quick questions, WhatsApp is faster. For detailed discussions or account issues, a phone call might be more effective.
+                    Most emails are answered within a few hours, but we guarantee a response within 24 hours at the latest. Write to info@zuriagency.co.ke any time.
                   </p>
                 </CardContent>
               </Card>
@@ -338,31 +310,15 @@ export default function FaqPageContent() {
                   Reach out to us directly on any of the channels below. We will give you the honest answer you deserve — no pressure, no sales pitch, no high-pressure tactics, no automated responses. Just a real person having a real conversation with you. That is how we treat every single person who reaches out to us.
                 </p>
                 <p className="text-gray-400 mb-8 max-w-md mx-auto leading-relaxed text-sm">
-                  We respond to WhatsApp messages within minutes during business hours, and emails within 24 hours (usually much faster). You are never ignored when you reach out to Zuri Agency. Every message gets a response from a real human being who genuinely wants to help you.
+                  We respond to emails within 24 hours (usually much faster). You are never ignored when you reach out to Zuri Agency. Every message gets a response from a real human being who genuinely wants to help you.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
                   <a
-                    href="https://wa.me/254753728292?text=Hello%20Zuri%20Agency%2C%20I%20need%20help%20please"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#25D366] hover:bg-[#20BD5A] text-white font-semibold transition-all hover:scale-105"
-                  >
-                    <WhatsAppIcon className="h-5 w-5" />
-                    WhatsApp Us
-                  </a>
-                  <a
                     href="mailto:info@zuriagency.co.ke"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold transition-all hover:scale-105 border border-white/20"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-lux-gold hover:bg-lux-gold-dark text-white font-semibold transition-all hover:scale-105"
                   >
                     <Mail className="h-5 w-5" />
                     Send Email
-                  </a>
-                  <a
-                    href="tel:+254753728292"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold transition-all hover:scale-105 border border-white/20"
-                  >
-                    <Phone className="h-5 w-5" />
-                    Call Us
                   </a>
                 </div>
                 <Link href="/contact">

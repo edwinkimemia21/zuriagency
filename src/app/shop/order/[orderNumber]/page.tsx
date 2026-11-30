@@ -196,7 +196,7 @@ export default function OrderReceiptPage() {
                   <div className="flex justify-between font-heading font-extrabold text-lg text-lux-navy"><span>Total</span><span>KES {data.order.total.toLocaleString()}</span></div>
                 </div>
                 <p className="text-xs text-lux-text-light bg-gray-50 rounded-lg p-3">
-                  7-day replacement for dead-on-arrival + manufacturer warranty (12–24 months). Keep this order number for warranty claims. Support: WhatsApp Mon–Sat 8am–8pm.
+                  7-day replacement for dead-on-arrival + manufacturer warranty (12–24 months). Keep this order number for warranty claims. Support: info@zuriagency.co.ke Mon–Sat 8am–8pm.
                 </p>
                 <div className="flex gap-3 pt-2">
                   <Button onClick={() => window.print()} variant="outline" className="flex-1"><Printer className="h-4 w-4 mr-2" /> Print Receipt</Button>

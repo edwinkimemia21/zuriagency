@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
   ArrowRight, CheckCircle, Shield, Zap, Clock, Gift, Users, Star, Eye, Lock, TrendingUp,
-  Wallet, Phone, MessageCircle, Award, Sparkles, ChevronDown, X, EyeOff, Eye as EyeIcon,
+  Wallet, Phone, Mail, Award, Sparkles, ChevronDown, X, EyeOff, Eye as EyeIcon,
   Smartphone, Flame, Timer, Play
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -163,8 +163,8 @@ export default function OfferPage() {
           </div>
           <div className="flex items-center gap-3">
             <span className="hidden md:inline-flex items-center gap-1.5 text-xs text-gray-500"><Shield className="h-3.5 w-3.5 text-green-600" /> M-Pesa Secured</span>
-            <a href="https://wa.me/254753728292?text=Hello%20Zuri%20Agency%2C%20I%20saw%20your%20ad%20and%20want%20to%20join%20please%20help" target="_blank" rel="noopener noreferrer" className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F2847] hover:text-[#D4AF37]">
-              <MessageCircle className="h-4 w-4" /> WhatsApp Help
+            <a href="mailto:info@zuriagency.co.ke?subject=Help%20with%20joining%20Zuri%20Agency" className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F2847] hover:text-[#D4AF37]">
+              <Mail className="h-4 w-4" /> Email Help
             </a>
           </div>
         </div>
@@ -342,7 +342,7 @@ export default function OfferPage() {
                   </div>
 
                   <p className="text-center text-[11px] text-gray-500 leading-relaxed">
-                    By joining, you agree to <Link href="/terms" className="underline hover:text-[#0F2847]">Terms</Link> &amp; <Link href="/privacy" className="underline hover:text-[#0F2847]">Privacy</Link>. Need help? <a href="https://wa.me/254753728292?text=Hello%20Zuri%20Agency%2C%20I%20saw%20your%20ad%20and%20want%20to%20join%20please%20help" target="_blank" rel="noopener noreferrer" className="text-[#25D366] font-bold">WhatsApp us</a>
+                    By joining, you agree to <Link href="/terms" className="underline hover:text-[#0F2847]">Terms</Link> &amp; <Link href="/privacy" className="underline hover:text-[#0F2847]">Privacy</Link>. Need help? <a href="mailto:info@zuriagency.co.ke" className="text-[#25D366] font-bold">Email us</a>
                   </p>
                 </form>
               </div>
@@ -650,7 +650,7 @@ export default function OfferPage() {
                     "Done-for-you WhatsApp & TikTok scripts (copy-paste)",
                     "Ready posters & videos for your Status",
                     "Team dashboard to track every shilling in real time",
-                    "24/7 WhatsApp support (real human, not bot)",
+                    "Email support (real human, replies within 24 hours)",
                     "KES 350 per direct + KES 150 team override — forever",
                   ].map(it => (
                     <li key={it} className="flex gap-2"><CheckCircle className="h-4 w-4 text-[#F0D060] flex-shrink-0 mt-0.5" /> <span className="text-white/90">{it}</span></li>
@@ -733,9 +733,9 @@ export default function OfferPage() {
             <Button onClick={scrollToForm} size="lg" className="h-14 px-10 rounded-full bg-[#D4AF37] hover:bg-[#C4A030] text-white font-extrabold text-lg shadow-2xl shadow-[#D4AF37]/20 hover:scale-105 transition-all gap-2">
               Claim My KES 500 Bonus Now <ArrowRight className="h-5 w-5" />
             </Button>
-            <a href="https://wa.me/254753728292?text=Hello%20Zuri%20Agency%2C%20I%20saw%20your%20ad%20and%20want%20to%20join%20please%20help" target="_blank" rel="noopener noreferrer">
+            <a href="mailto:info@zuriagency.co.ke?subject=Question%20about%20Zuri%20Agency">
               <Button size="lg" variant="outline" className="h-14 px-8 rounded-full border-white/20 bg-white/5 text-white hover:bg-white hover:text-[#0F2847] font-bold w-full sm:w-auto gap-2">
-                <MessageCircle className="h-5 w-5" /> Ask on WhatsApp
+                <Mail className="h-5 w-5" /> Ask by Email
               </Button>
             </a>
           </div>
@@ -761,7 +761,7 @@ export default function OfferPage() {
               <Link href="/privacy" className="hover:text-[#0F2847] underline">Privacy</Link>
               <Link href="/refund" className="hover:text-[#0F2847] underline">Refund</Link>
               <Link href="/contact" className="hover:text-[#0F2847] underline">Contact</Link>
-              <a href="https://wa.me/254753728292?text=Hello%20Zuri%20Agency%2C%20I%20saw%20your%20ad%20and%20want%20to%20join%20please%20help" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#25D366] font-bold hover:underline"><MessageCircle className="h-3 w-3" /> WhatsApp</a>
+              <a href="mailto:info@zuriagency.co.ke" className="inline-flex items-center gap-1 text-lux-gold-dark font-bold hover:underline"><Mail className="h-3 w-3" /> Email</a>
             </div>
           </div>
           <p className="mt-4 text-[11px] text-gray-400 leading-relaxed text-center max-w-3xl mx-auto">
