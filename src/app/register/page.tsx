@@ -26,7 +26,7 @@ function RegisterForm() {
 
   useEffect(() => {
     // No ref link used -> no code shown. resolveRef only returns a code
-    // from the URL or a still-valid (30-day) stored attribution.
+    // from the URL or a still-valid (30-minute) stored attribution.
     const ref = resolveRef()
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (ref) setRefParam(ref)

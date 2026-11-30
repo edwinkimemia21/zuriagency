@@ -11,14 +11,18 @@
  * New behaviour:
  * - The URL (`?ref=` / `?r=`) always wins.
  * - Anything else is kept only as a JSON {code, ts} record under one key
- *   with a 30-day affiliate window, and only values that came from a URL
- *   are ever stored. Stored values are never re-saved, so they age out.
+ *   with a 30-minute window, and only values that came from a URL
+ *   are ever stored. Stored values are never re-saved: 30 minutes after
+ *   the click the record is deleted, until the user clicks a referral
+ *   link again.
  * - Legacy plain-string keys are ignored (treated as expired) and removed.
  */
 
 const KEY = "zuri_ref";
 const LEGACY_KEYS = ["ref", "zuri_ref"];
-const WINDOW_MS = 30 * 24 * 60 * 60 * 1000; // 30-day affiliate window
+const WINDOW_MS = 30 * 60 * 1000; // 30-minute attribution window: the code
+// is deleted 30 minutes after the click until the user clicks a link
+// with a referral code again.
 
 // Referral codes are generated from ABCDEFGHJKMNPQRSTUVWXYZ23456789 (6 chars).
 const CODE_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4,12}$/;
