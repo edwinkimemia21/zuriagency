@@ -39,7 +39,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Enter a valid M-Pesa phone (07XX / 01XX)" }, { status: 400 });
     }
 
-    const method = paymentMethod === "cod" ? "cod" : "mpesa";
+    // STK push only — there is no payment on delivery. Only M-Pesa-paid
+    // orders move forward and count for promoter commission.
+    if (paymentMethod === "cod") {
+      return NextResponse.json(
+        { error: "Cash on delivery is not available. Please pay with M-Pesa STK push." },
+        { status: 400 }
+      );
+    }
+    const method = "mpesa";
 
     const productIds = [...new Set(items.map((i) => i.productId))];
     const products = await db.product.findMany({ where: { id: { in: productIds }, isActive: true } });
@@ -135,39 +143,15 @@ export async function POST(request: NextRequest) {
       return created;
     });
 
-    // Create promoter commission (pending until delivered)
-    let commissionId: string | null = null;
-    if (referrerId && commissionTotal > 0) {
-      const commission = await db.commission.create({
-        data: {
-          userId: referrerId,
-          amount: Math.round(commissionTotal * 100) / 100,
-          type: "product_sale",
-          status: "pending",
-          description: `Product sale commission - Order ${orderNumber} (pending delivery)`,
-        },
-      });
-      commissionId = commission.id;
-      await db.transaction.create({
-        data: {
-          userId: referrerId,
-          type: "product_commission",
-          amount: commission.amount,
-          status: "pending",
-          reference: `PRD-${commission.id}`,
-          description: `Shop commission - Order ${orderNumber} - KES ${commission.amount.toFixed(2)}`,
-        },
-      });
-      await db.order.update({
-        where: { id: order.id },
-        data: { commissionId },
-      });
-    }
+    // NOTE: promoter commission rows are created only when M-Pesa payment
+    // is confirmed (callback / status poll / manual admin verify), via
+    // createProductCommission. Unpaid orders never count for commission,
+    // so nothing is created here — commissionAmount is just the quote.
 
-    // M-Pesa STK push for mpesa orders
+    // M-Pesa STK push (only payment method — no cash on delivery)
     let checkoutRequestId: string | null = null;
     let stkMessage: string | null = null;
-    if (method === "mpesa") {
+    {
       const stk = await stkPush(normalizedPhone, Math.round(total), orderNumber.replace("-", "").slice(0, 12));
       if (stk.success && stk.checkoutRequestId) {
         checkoutRequestId = stk.checkoutRequestId;
@@ -190,7 +174,7 @@ export async function POST(request: NextRequest) {
         });
         stkMessage = stk.responseDescription || "STK push sent to your phone";
       } else {
-        // Keep order as pending; buyer can retry with COD or STK
+        // Keep order as pending; buyer can resend the STK prompt from the receipt page
         stkMessage = stk.error || "Could not send M-Pesa prompt";
       }
     }
@@ -227,22 +211,28 @@ export async function GET(request: NextRequest) {
     const view = searchParams.get("view"); // "promoted" | "purchased"
 
     if (view === "promoted") {
-      const orders = await db.order.findMany({
-        where: { referrerId: userId },
-        orderBy: { createdAt: "desc" },
-        take: 50,
-        include: { items: true },
-      });
-      const agg = await db.order.aggregate({
-        where: { referrerId: userId, status: { not: "cancelled" } },
-        _sum: { commissionAmount: true, total: true },
-      });
+      const [orders, paidAgg, paidCount] = await Promise.all([
+        db.order.findMany({
+          where: { referrerId: userId },
+          orderBy: { createdAt: "desc" },
+          take: 50,
+          include: { items: true },
+        }),
+        // Only M-Pesa-paid orders count for commission
+        db.order.aggregate({
+          where: { referrerId: userId, status: { in: ["paid", "confirmed", "shipped", "delivered"] } },
+          _sum: { commissionAmount: true, total: true },
+        }),
+        db.order.count({
+          where: { referrerId: userId, status: { in: ["paid", "confirmed", "shipped", "delivered"] } },
+        }),
+      ]);
       return NextResponse.json({
         orders,
         totals: {
-          salesVolume: agg._sum.total || 0,
-          commissionEarned: agg._sum.commissionAmount || 0,
-          salesCount: orders.length,
+          salesVolume: paidAgg._sum.total || 0,
+          commissionEarned: paidAgg._sum.commissionAmount || 0,
+          salesCount: paidCount,
         },
       });
     }

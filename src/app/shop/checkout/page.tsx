@@ -25,7 +25,6 @@ function CheckoutInner() {
   const [county, setCounty] = useState("Nairobi");
   const [town, setTown] = useState("");
   const [address, setAddress] = useState("");
-  const [method, setMethod] = useState<"mpesa" | "cod">("mpesa");
   const [refCode, setRefCode] = useState(() => refParam?.toUpperCase() || (typeof window !== "undefined" ? (localStorage.getItem("zuri_ref") || "") : ""));
 
   useEffect(() => {
@@ -80,7 +79,7 @@ function CheckoutInner() {
           buyerCounty: county,
           buyerTown: town,
           deliveryAddress: address,
-          paymentMethod: method,
+          paymentMethod: "mpesa",
           referralCode: refCode || undefined,
         }),
       });
@@ -90,7 +89,9 @@ function CheckoutInner() {
         setSubmitting(false);
         return;
       }
-      router.push(`/shop/order/${data.order.orderNumber}?phone=${encodeURIComponent(phone)}`);
+      const params = new URLSearchParams({ phone: phone });
+      if (data.order?.checkoutRequestId) params.set("checkout", data.order.checkoutRequestId);
+      router.push(`/shop/order/${data.order.orderNumber}?${params.toString()}`);
     } catch {
       setError("Network error. Try again.");
       setSubmitting(false);
@@ -104,7 +105,7 @@ function CheckoutInner() {
       <div className="mx-auto max-w-3xl px-4 py-10">
         <Link href="/shop" className="text-sm text-lux-text-light hover:text-lux-navy">← Back to shop</Link>
         <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-lux-navy mt-2">Checkout</h1>
-        <p className="text-sm text-lux-text-light">Pay with M-Pesa STK push or cash on delivery. Receipt + tracking number issued instantly.</p>
+        <p className="text-sm text-lux-text-light">Pay securely with M-Pesa STK push. Receipt + tracking number issued on payment.</p>
 
         <div className="mt-6 grid gap-6">
           <Card>
@@ -160,15 +161,9 @@ function CheckoutInner() {
                   <Label>Promoter Code (optional)</Label>
                   <Input value={refCode} onChange={(e) => setRefCode(e.target.value.toUpperCase())} placeholder="e.g. ZURI123" />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <button type="button" onClick={() => setMethod("mpesa")} className={`rounded-xl border-2 p-4 text-left ${method === "mpesa" ? "border-lux-gold bg-lux-gold-pale/50" : "border-gray-200"}`}>
-                    <p className="font-bold text-sm">M-Pesa STK</p>
-                    <p className="text-xs text-lux-text-light">Prompt sent to your phone</p>
-                  </button>
-                  <button type="button" onClick={() => setMethod("cod")} className={`rounded-xl border-2 p-4 text-left ${method === "cod" ? "border-lux-gold bg-lux-gold-pale/50" : "border-gray-200"}`}>
-                    <p className="font-bold text-sm">Cash on Delivery</p>
-                    <p className="text-xs text-lux-text-light">Pay rider on arrival</p>
-                  </button>
+                <div className="rounded-xl border-2 border-lux-gold bg-lux-gold-pale/50 p-4">
+                  <p className="font-bold text-sm">M-Pesa STK Push</p>
+                  <p className="text-xs text-lux-text-light">Enter your M-Pesa PIN on your phone when prompted. No cash on delivery.</p>
                 </div>
                 <Button type="submit" disabled={submitting} className="w-full bg-lux-gold hover:bg-lux-gold-dark text-lux-navy font-bold h-12">
                   {submitting ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Placing order...</> : `Place Order — KES ${total.toLocaleString()}`}

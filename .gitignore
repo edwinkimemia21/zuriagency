@@ -38,6 +38,10 @@ yarn-error.log*
 tsconfig.tsbuildinfo
 *.tsbuildinfo
 
+# Uploads (user-uploaded product images, not committed)
+public/uploads/*
+!public/uploads/.gitkeep
+
 .vercel
 .env*
 !.env.example

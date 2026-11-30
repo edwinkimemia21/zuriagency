@@ -129,6 +129,44 @@ export async function finalizeMpesaPayment(params: {
 
   let createdPayment = false
 
+  // Shop orders: flip pending -> paid and create the promoter commission.
+  // Only paid orders count for commission, so no commission rows exist
+  // before this point. Both steps are idempotent (status + commissionId
+  // guards), so callback/poll retries are safe.
+  if (attempt.type === "shop_order") {
+    let orderId: string | null = null
+    try {
+      const meta = attempt.metadata ? (JSON.parse(attempt.metadata) as { orderId?: string }) : null
+      orderId = meta?.orderId || null
+    } catch {
+      orderId = null
+    }
+    await db.mpesaTransaction.updateMany({
+      where: { id: attempt.id, status: { not: "completed" } },
+      data: {
+        status: "completed",
+        resultCode: "0",
+        resultDesc: params.resultDesc || "Payment received",
+      },
+    })
+    if (orderId) {
+      const claimed = await db.order.updateMany({
+        where: { id: orderId, status: "pending" },
+        data: { status: "paid", paymentRef: reference },
+      })
+      if (claimed.count > 0) {
+        const { createProductCommission } = await import("@/lib/product-commission")
+        await createProductCommission(orderId)
+      }
+    }
+    return {
+      success: true,
+      userId: attempt.userId,
+      reference,
+      amount: attempt.amount,
+    }
+  }
+
   await db.$transaction(async (tx) => {
     // Only one callback/poll can claim the transaction.
     const claimed = await tx.mpesaTransaction.updateMany({

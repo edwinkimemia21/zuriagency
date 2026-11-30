@@ -26,8 +26,17 @@ export async function GET(request: NextRequest) {
         },
       }),
       db.order.count({ where: where as never }),
-      db.order.aggregate({ where: { status: { not: "cancelled" } }, _sum: { total: true } }),
-      db.order.aggregate({ where: { commissionStatus: { in: ["pending", "approved"] } }, _sum: { commissionAmount: true } }),
+      // Revenue counts M-Pesa-paid orders only — unpaid pending orders excluded
+      db.order.aggregate({
+        where: { status: { in: ["paid", "confirmed", "shipped", "delivered"] } },
+        _sum: { total: true },
+      }),
+      // Owed = released (approved) commissions awaiting payout. Pending
+      // commissions on unpaid orders never count.
+      db.order.aggregate({
+        where: { commissionStatus: "approved" },
+        _sum: { commissionAmount: true },
+      }),
     ]);
 
     return NextResponse.json({

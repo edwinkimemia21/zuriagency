@@ -11,14 +11,21 @@ export async function GET() {
     const user = await db.user.findUnique({ where: { id: userId }, select: { referralCode: true } });
     if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
-    const [orders, productAgg, directAgg, overrideAgg, quizAgg] = await Promise.all([
+    const [orders, paidAgg, paidCount, directAgg, overrideAgg, quizAgg] = await Promise.all([
       db.order.findMany({
         where: { referrerId: userId },
         orderBy: { createdAt: "desc" },
         take: 30,
         include: { items: true },
       }),
-      db.commission.aggregate({ where: { userId, type: "product_sale" }, _sum: { amount: true } }),
+      // Only M-Pesa-paid orders count for commission/volume
+      db.order.aggregate({
+        where: { referrerId: userId, status: { in: ["paid", "confirmed", "shipped", "delivered"] } },
+        _sum: { commissionAmount: true, total: true },
+      }),
+      db.order.count({
+        where: { referrerId: userId, status: { in: ["paid", "confirmed", "shipped", "delivered"] } },
+      }),
       db.commission.aggregate({ where: { userId, type: "direct" }, _sum: { amount: true } }),
       db.commission.aggregate({ where: { userId, type: "override" }, _sum: { amount: true } }),
       db.commission.aggregate({ where: { userId, type: "quiz" }, _sum: { amount: true } }),
@@ -31,12 +38,12 @@ export async function GET() {
       referralCode: user.referralCode,
       baseUrl: baseUrl.replace(/\/$/, ""),
       totals: {
-        productEarnings: productAgg._sum.amount || 0,
+        productEarnings: paidAgg._sum.commissionAmount || 0,
         directEarnings: directAgg._sum.amount || 0,
         overrideEarnings: overrideAgg._sum.amount || 0,
         quizEarnings: quizAgg._sum.amount || 0,
-        salesCount: orders.filter((o) => o.status !== "cancelled").length,
-        salesVolume: orders.filter((o) => o.status !== "cancelled").reduce((s, o) => s + o.total, 0),
+        salesCount: paidCount,
+        salesVolume: paidAgg._sum.total || 0,
       },
       orders: orders.map((o) => ({
         id: o.id,

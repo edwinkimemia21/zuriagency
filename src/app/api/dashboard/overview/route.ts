@@ -49,11 +49,14 @@ export async function GET(request: NextRequest) {
         where: { userId, type: "quiz" },
         _sum: { amount: true },
       }),
-      db.commission.aggregate({
-        where: { userId, type: "product_sale" },
-        _sum: { amount: true },
+      // Product earnings count M-Pesa-paid orders only
+      db.order.aggregate({
+        where: { referrerId: userId, status: { in: ["paid", "confirmed", "shipped", "delivered"] } },
+        _sum: { commissionAmount: true },
       }),
-      db.order.count({ where: { referrerId: userId, status: { not: "cancelled" } } }),
+      db.order.count({
+        where: { referrerId: userId, status: { in: ["paid", "confirmed", "shipped", "delivered"] } },
+      }),
     ])
 
     if (!user) {
@@ -109,10 +112,10 @@ export async function GET(request: NextRequest) {
         override: overrideAgg._sum.amount || 0,
         bonus: bonusAgg?.amount || 0,
         quiz: quizTotals._sum.amount || 0,
-        product: productAgg._sum.amount || 0,
+        product: productAgg._sum.commissionAmount || 0,
       },
       shop: {
-        productEarnings: productAgg._sum.amount || 0,
+        productEarnings: productAgg._sum.commissionAmount || 0,
         promotedSales: promotedSales || 0,
       },
       quiz: {
