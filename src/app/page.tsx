@@ -33,7 +33,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-lux-cream overflow-x-hidden">
       {/* Hero - fits one viewport height */}
-      <section className="relative flex min-h-[100svh] items-center overflow-hidden w-full max-w-full pt-[110px] pb-14">
+      <section className="relative flex min-h-[100svh] lg:h-[100svh] lg:min-h-[660px] items-center overflow-hidden w-full max-w-full pt-[92px] pb-10">
         <div className="absolute inset-0 -z-10 overflow-hidden">
           <div className="absolute top-0 right-0 w-[min(600px,80vw)] h-[min(600px,80vw)] bg-lux-gold/5 rounded-full blur-3xl max-w-full" />
           <div className="absolute bottom-0 left-0 w-[min(400px,60vw)] h-[min(400px,60vw)] bg-lux-navy/5 rounded-full blur-3xl max-w-full" />
@@ -42,24 +42,24 @@ export default function HomePage() {
           <div className="absolute inset-0 opacity-[0.02]" style={{ backgroundImage: "radial-gradient(circle, #0F2847 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
         </div>
 
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 lg:py-12 w-full">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 lg:py-8 w-full">
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
             <div className="text-center lg:text-left">
               <FadeIn>
-                <Badge className="mb-6 px-3 sm:px-4 py-2 bg-gradient-to-r from-lux-gold to-lux-gold-light text-white border-0 font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-lg shadow-lux-gold/20 animate-pulse-slow max-w-full whitespace-normal text-center leading-tight break-words">
+                <Badge className="mb-4 px-3 sm:px-4 py-2 bg-gradient-to-r from-lux-gold to-lux-gold-light text-white border-0 font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-lg shadow-lux-gold/20 animate-pulse-slow max-w-full whitespace-normal text-center leading-tight break-words">
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-lux-gold text-xs flex-shrink-0">🎁</span>
                   <span className="break-words">LIMITED: Get KES 500 Bonus Instantly + KES 350 Per Referral For Life</span>
                 </Badge>
               </FadeIn>
 
               <FadeIn delay={100}>
-                <h1 className="font-heading font-extrabold text-4xl sm:text-5xl lg:text-6xl leading-tight tracking-tight text-lux-navy">
+                <h1 className="font-heading font-extrabold text-3xl sm:text-5xl lg:text-5xl xl:text-6xl leading-tight tracking-tight text-lux-navy">
                   Invest <span className="text-lux-gold">KES {feeLabel}</span> Once. <span className="text-gradient">Earn KES 350 Forever.</span>
                 </h1>
               </FadeIn>
 
               <FadeIn delay={200}>
-                <p className="mt-6 text-base sm:text-lg lg:text-xl text-lux-navy leading-relaxed max-w-xl mx-auto lg:mx-0 font-semibold flex flex-wrap items-center gap-2 justify-center lg:justify-start">
+                <p className="mt-5 text-base sm:text-lg lg:text-lg xl:text-xl text-lux-navy leading-relaxed max-w-xl mx-auto lg:mx-0 font-semibold flex flex-wrap items-center gap-2 justify-center lg:justify-start">
                   <span>Pay once <span className="text-lux-gold-dark">KES {feeLabel}</span> →</span>
                   <span className="bg-lux-gold text-white px-3 py-1 rounded-full text-xs sm:text-sm whitespace-nowrap">KES 500 Bonus Instantly</span>
                   <span>+ Earn <strong>KES 350</strong> per direct + <strong>KES 150</strong> override forever.</span>
@@ -68,13 +68,13 @@ export default function HomePage() {
               </FadeIn>
 
               <FadeIn delay={250}>
-                <p className="mt-4 text-base text-lux-text-light leading-relaxed max-w-xl mx-auto lg:mx-0">
+                <p className="mt-3 text-sm sm:text-base text-lux-text-light leading-relaxed max-w-xl mx-auto lg:mx-0">
                   <strong className="text-lux-navy">3 referrals = KES 1,050 profit.</strong> You’re already in the green. 10 referrals = <strong className="text-lux-gold-dark">KES 3,500 + KES 7,500 team overrides = KES 11,000</strong>. No products. No stock. No boss. Just share your link on WhatsApp and watch M-Pesa light up. <span className="bg-lux-gold-pale px-1.5 py-0.5 rounded text-lux-gold-dark font-bold">5,000+ Kenyans already earning. 2M+ paid out.</span>
                 </p>
               </FadeIn>
 
               <FadeIn delay={300}>
-                <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start w-full max-w-full">
+                <div className="mt-6 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start w-full max-w-full">
                   <Link href="/register" className="w-full sm:w-auto">
                     <Button size="lg" className="w-full sm:w-auto bg-lux-cta hover:bg-lux-cta-hover text-white font-heading font-bold text-base sm:text-lg px-6 sm:px-8 h-14 rounded-full shadow-xl shadow-lux-gold/25 transition-all hover:shadow-2xl hover:scale-105 group relative overflow-hidden glow-cta btn-shine">
                       <span className="relative z-10">Join Now - KES {feeLabel}</span>
@@ -100,7 +100,7 @@ export default function HomePage() {
               </FadeIn>
 
               <FadeIn delay={400}>
-                <div className="mt-10 flex flex-wrap items-center gap-4 sm:gap-6 lg:gap-8 justify-center lg:justify-start">
+                <div className="mt-6 flex flex-wrap items-center gap-4 sm:gap-6 lg:gap-8 justify-center lg:justify-start">
                   {[
                     { value: 5000, suffix: "+", label: "Active Members", icon: Users },
                     { value: 350, prefix: "KES ", label: "Per Referral", icon: DollarSign },
@@ -119,7 +119,7 @@ export default function HomePage() {
 
             <FadeIn delay={200} className="relative w-full max-w-full overflow-visible">
               <div className="relative rounded-2xl overflow-hidden shadow-2xl max-w-full">
-                <img src="/images/heror.jpg" alt="Zuri Agency - Premium Referral Platform" className="w-full h-auto object-cover max-w-full" />
+                <img src="/images/heror.jpg" alt="Zuri Agency - Premium Referral Platform" className="w-full max-h-[30svh] sm:max-h-[52svh] lg:max-h-[62vh] object-cover max-w-full" />
                 <div className="absolute inset-0 bg-gradient-to-t from-lux-navy-dark/30 via-transparent to-transparent" />
               </div>
               <div className="absolute -bottom-4 left-4 right-4 sm:left-auto sm:right-auto sm:-bottom-6 sm:left-6 glass rounded-xl shadow-xl p-4 animate-float max-w-[calc(100%-2rem)] sm:max-w-none">
