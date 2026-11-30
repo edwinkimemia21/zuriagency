@@ -2,56 +2,36 @@
 
 import Link from "next/link"
 import {
-  Mail, Phone, ArrowRight, Shield, Zap, Headphones, Lock, MessageCircle,
+  Mail, ArrowRight, Shield, Zap, Headphones, Lock,
   Clock, MapPin, HelpCircle, ChevronRight, CheckCircle2, Star,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
-import { FadeIn, FadeInScale, WhatsAppIcon } from "@/components/landing/shared"
+import { FadeIn, FadeInScale } from "@/components/landing/shared"
 
 const channels = [
-  {
-    icon: WhatsAppIcon,
-    title: "WhatsApp",
-    detail: "Chat with us instantly",
-    description: "This is the fastest way to reach us. Typical response time is under 5 minutes during business hours. Send us a message and we will get back to you before you know it. Best for quick questions, registration help, and urgent support.",
-    href: "https://wa.me/254753728292?text=Hello%20Zuri%20Agency%2C%20I%20need%20help%20please",
-    color: "#25D366",
-    bg: "bg-[#25D366]/10",
-    cta: "Chat on WhatsApp",
-  },
   {
     icon: Mail,
     title: "Email",
     detail: "info@zuriagency.co.ke",
-    description: "Prefer to write everything out? Send us an email and we will respond within 24 hours — usually much faster. Email is best for detailed inquiries, account issues, or when you need to attach documents or screenshots.",
+    description: "Send us an email and we will respond within 24 hours — usually much faster. Email is best for detailed inquiries, account issues, or when you need to attach documents or screenshots.",
     href: "mailto:info@zuriagency.co.ke",
     color: "#D4AF37",
     bg: "bg-lux-gold-pale",
     cta: "Send Email",
-  },
-  {
-    icon: Phone,
-    title: "Phone",
-    detail: "Mon-Fri, 8am-6pm",
-    description: "Speak directly with a real person. Our phone lines are open Monday to Friday, 8:00 AM to 6:00 PM. For urgent matters, we recommend WhatsApp as it is monitored more closely and typically gets the fastest response.",
-    href: "tel:+254753728292",
-    color: "#0F2847",
-    bg: "bg-lux-navy/10",
-    cta: "Call Us",
   },
 ]
 
 const quickAnswers = [
   {
     q: "How do I reset my password?",
-    a: "Go to the login page and click 'Forgot Password'. Enter your registered email or phone number and we will send you a reset link. If you do not receive it within 5 minutes, check your spam folder or contact us via WhatsApp for manual assistance.",
+    a: "Go to the login page and click 'Forgot Password'. Enter your registered email or phone number and we will send you a reset link. If you do not receive it within 5 minutes, check your spam folder or contact us by email for manual assistance.",
   },
   {
     q: "How do I update my M-Pesa number?",
-    a: "Send us a message on WhatsApp or email with your full name, registered phone number, and the new M-Pesa number you want to use. Our support team will update it for you within a few hours. You can continue earning on your old number while the update is being processed.",
+    a: "Send us an email with your full name, registered phone number, and the new M-Pesa number you want to use. Our support team will update it for you within a few hours. You can continue earning on your old number while the update is being processed.",
   },
   {
     q: "When will I receive my payout?",
@@ -59,14 +39,14 @@ const quickAnswers = [
   },
   {
     q: "How do I get my referral link?",
-    a: "Your unique referral link is available in your member dashboard immediately after registration. Log in to your account, go to the 'My Link' section, and you will see your personalised link ready to copy and share. If you cannot find it, our support team can resend it to you via WhatsApp.",
+    a: "Your unique referral link is available in your member dashboard immediately after registration. Log in to your account, go to the 'My Link' section, and you will see your personalised link ready to copy and share. If you cannot find it, our support team can resend it to you by email.",
   },
 ]
 
 const trustBadges = [
   { icon: Shield, text: "Trusted by 5,000+ Kenyans" },
   { icon: Zap, text: "Instant M-Pesa Payments" },
-  { icon: Headphones, text: "24/7 Support" },
+  { icon: Headphones, text: "Email Support" },
   { icon: Lock, text: "No Hidden Fees" },
 ]
 
@@ -106,8 +86,8 @@ export default function ContactPageContent() {
 
       {/* Contact Cards */}
       <section className="pb-20 lg:pb-28">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="grid sm:grid-cols-3 gap-6 lg:gap-8">
+        <div className="mx-auto max-w-xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-6 lg:gap-8">
             {channels.map((channel, i) => (
               <FadeInScale key={channel.title} delay={i * 100}>
                 <a href={channel.href} target={channel.href.startsWith("http") ? "_blank" : undefined} rel={channel.href.startsWith("http") ? "noopener noreferrer" : undefined} className="block h-full">
@@ -201,7 +181,7 @@ export default function ContactPageContent() {
                       <p className="text-sm">Nairobi, Kenya</p>
                     </div>
                     <p className="text-sm italic">
-                      Please note that our office is primarily for administrative operations. For the fastest response, we recommend reaching out via WhatsApp or email before visiting.
+                      Please note that our office is primarily for administrative operations. For the fastest response, we recommend reaching out by email before visiting.
                     </p>
                   </div>
                 </CardContent>
@@ -242,11 +222,11 @@ export default function ContactPageContent() {
                     </div>
                     <div className="bg-lux-gold-pale rounded-xl p-4 border border-lux-gold/20">
                       <div className="flex items-start gap-3">
-                        <MessageCircle className="h-5 w-5 text-lux-gold-dark flex-shrink-0 mt-0.5" />
+                        <Mail className="h-5 w-5 text-lux-gold-dark flex-shrink-0 mt-0.5" />
                         <div>
-                          <p className="font-heading font-semibold text-lux-navy text-sm">WhatsApp Bot Available 24/7</p>
+                          <p className="font-heading font-semibold text-lux-navy text-sm">Email support, answered daily</p>
                           <p className="text-xs text-lux-text-light mt-1">
-                            Even when our team is offline, our automated WhatsApp assistant can help with basic questions, account checks, and registration guidance. A human team member will follow up during business hours.
+                            Write to info@zuriagency.co.ke any time. We reply within 24 hours — usually much faster during business hours.
                           </p>
                         </div>
                       </div>
@@ -277,7 +257,7 @@ export default function ContactPageContent() {
               You have done your research. You have seen that we are real, we are responsive, and we are committed to helping you succeed. The next step is simple. For just KES 1,000 — a one-time payment — you can unlock lifetime earning potential. No monthly fees, no hidden costs, no risk.
             </p>
             <p className="mt-4 text-base text-gray-400 max-w-xl mx-auto">
-              If you still have questions after reading everything here, message us on WhatsApp. We will answer honestly and give you the information you need to make the right decision for yourself and your family.
+              If you still have questions after reading everything here, send us an email. We will answer honestly and give you the information you need to make the right decision for yourself and your family.
             </p>
           </FadeIn>
           <FadeIn delay={200}>
@@ -289,14 +269,10 @@ export default function ContactPageContent() {
                   <span className="absolute inset-0 bg-white/10 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 skew-x-12" />
                 </Button>
               </Link>
-              <a
-                href="https://wa.me/254753728292?text=Hello%20Zuri%20Agency%2C%20I%20need%20help%20please"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a href="mailto:info@zuriagency.co.ke">
                 <Button size="lg" variant="outline" className="border-2 border-white/30 bg-transparent text-white hover:bg-white/10 font-heading font-semibold text-lg px-10 h-16 rounded-full transition-all hover:border-white/50">
-                  <WhatsAppIcon className="h-5 w-5 mr-2" />
-                  Ask Us on WhatsApp
+                  <Mail className="h-5 w-5 mr-2" />
+                  Email Us
                 </Button>
               </a>
             </div>
