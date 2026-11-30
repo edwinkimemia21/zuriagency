@@ -41,12 +41,11 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    const emailNorm = email.trim().toLowerCase()
+
     const existing = await db.user.findFirst({
       where: {
-        OR: [
-          { phone },
-          ...(email ? [{ email }] : []),
-        ],
+        OR: [{ phone }, { email: emailNorm }],
       },
     })
 
@@ -80,7 +79,7 @@ export async function POST(request: NextRequest) {
     const user = await db.user.create({
       data: {
         name: name.trim(),
-        email: email.trim().toLowerCase(),
+        email: emailNorm,
         phone,
         password: hashedPassword,
         referralCode,
@@ -129,6 +128,19 @@ export async function POST(request: NextRequest) {
     )
   } catch (error) {
     console.error("Registration error:", error)
+    // Race on double-submit (or case-variant email) surfaces as a unique
+    // constraint violation — report it as a duplicate, not a 500.
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      (error as { code?: string }).code === "P2002"
+    ) {
+      return NextResponse.json(
+        { error: "Phone or email already registered. Sign in to retry payment." },
+        { status: 409 }
+      )
+    }
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
 }

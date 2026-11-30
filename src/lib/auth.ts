@@ -54,6 +54,7 @@ export const authOptions: NextAuthOptions = {
           where: {
             OR: [
               { email: credentials.login },
+              { email: credentials.login.toLowerCase() },
               { phone: credentials.login },
             ],
           },

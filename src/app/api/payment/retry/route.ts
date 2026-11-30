@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
 
     const user = await db.user.findFirst({
       where: {
-        OR: [{ email: login }, { phone: login }],
+        OR: [{ email: login }, { email: login.toLowerCase() }, { phone: login }],
       },
       select: {
         id: true,
