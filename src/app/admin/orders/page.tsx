@@ -389,7 +389,7 @@ export default function AdminOrdersPage() {
                                         Total: KES {o.total.toLocaleString()}
                                       </p>
                                       <p>
-                                        Commission: KES {o.commissionAmount.toLocaleString()} (
+                                        Commission: KES {Math.ceil(o.commissionAmount).toLocaleString()} (
                                         {o.commissionStatus})
                                       </p>
                                     </div>

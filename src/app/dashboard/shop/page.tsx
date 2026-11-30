@@ -74,7 +74,7 @@ export default function DashboardShopPage() {
         <CardContent className="space-y-2">
           {products.map((p) => {
             const link = `${data.baseUrl}/shop/${p.slug}?ref=${data.referralCode}`;
-            const earn = Math.round(p.price * p.commissionRate);
+            const earn = Math.ceil(p.price * p.commissionRate);
             return (
               <div key={p.id} className="flex flex-col sm:flex-row sm:items-center gap-2 bg-white rounded-xl border px-4 py-2.5">
                 <div className="flex-1 min-w-0">
@@ -111,7 +111,7 @@ export default function DashboardShopPage() {
                 <TableRow key={o.id}>
                   <TableCell className="text-sm">{o.orderNumber}<br /><span className="text-xs text-gray-400">{new Date(o.createdAt).toLocaleDateString()} · {o.itemCount} items · {o.status}</span></TableCell>
                   <TableCell className="font-semibold">KES {o.total.toLocaleString()}</TableCell>
-                  <TableCell className="text-right font-bold text-green-700">KES {o.commissionAmount.toLocaleString()}</TableCell>
+                  <TableCell className="text-right font-bold text-green-700">KES {Math.ceil(o.commissionAmount).toLocaleString()}</TableCell>
                   <TableCell className="text-right"><Badge variant="secondary" className="capitalize">{o.commissionStatus}</Badge></TableCell>
                 </TableRow>
               ))}

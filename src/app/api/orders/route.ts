@@ -129,7 +129,7 @@ export async function POST(request: NextRequest) {
           total,
           status: "pending",
           paymentMethod: method,
-          commissionAmount: referrerId ? Math.round(commissionTotal * 100) / 100 : 0,
+          commissionAmount: referrerId ? Math.ceil(commissionTotal) : 0,
           commissionStatus: referrerId ? "pending" : "none",
         },
       });
@@ -191,7 +191,7 @@ export async function POST(request: NextRequest) {
         checkoutRequestId,
       },
       commission: referrerId
-        ? { promoter: true, amount: Math.round(commissionTotal * 100) / 100 }
+        ? { promoter: true, amount: Math.ceil(commissionTotal) }
         : { promoter: false, amount: 0 },
       stkMessage,
     });

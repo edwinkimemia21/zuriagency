@@ -468,7 +468,7 @@ export default function AdminProductsPage() {
                             KES {p.price.toLocaleString()}
                           </p>
                           <p className="whitespace-nowrap text-xs text-green-700">
-                            Earn KES {Math.round(p.price * p.commissionRate).toLocaleString()}
+                            Earn KES {Math.ceil(p.price * p.commissionRate).toLocaleString()}
                           </p>
                         </TableCell>
                         <TableCell className="text-sm">{Math.round(p.commissionRate * 100)}%</TableCell>

@@ -153,7 +153,7 @@ export default function ShopPage() {
 }
 
 function ProductCard({ product, refCode }: { product: Product; refCode: string }) {
-  const commission = Math.round(product.price * product.commissionRate);
+  const commission = Math.ceil(product.price * product.commissionRate);
   const discount = product.compareAtPrice && product.compareAtPrice > product.price
     ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
     : 0;

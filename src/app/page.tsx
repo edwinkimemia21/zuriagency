@@ -218,7 +218,7 @@ export default function HomePage() {
                         ) : (
                           <div className="h-full w-full bg-lux-navy/10 flex items-center justify-center text-4xl">📦</div>
                         )}
-                        <span className="absolute bottom-2 right-2 bg-white/95 text-lux-navy text-[11px] font-bold px-2 py-1 rounded-full">Earn KES {Math.round(p.price * p.commissionRate).toLocaleString()}</span>
+                        <span className="absolute bottom-2 right-2 bg-white/95 text-lux-navy text-[11px] font-bold px-2 py-1 rounded-full">Earn KES {Math.ceil(p.price * p.commissionRate).toLocaleString()}</span>
                       </div>
                       <CardContent className="p-3 sm:p-4">
                         <h3 className="font-heading font-bold text-lux-navy text-sm leading-snug line-clamp-2 min-h-[40px]">{p.name}</h3>

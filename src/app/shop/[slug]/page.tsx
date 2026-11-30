@@ -66,7 +66,7 @@ export default function ProductDetailPage() {
   if (loading) return <div className="min-h-screen bg-lux-cream flex items-center justify-center">Loading...</div>;
   if (!product) return <div className="min-h-screen bg-lux-cream flex items-center justify-center">Product not found. <Link href="/shop" className="ml-2 underline">Back to shop</Link></div>;
 
-  const commission = Math.round(product.price * product.commissionRate * qty);
+  const commission = Math.ceil(product.price * product.commissionRate * qty);
   const total = product.price * qty;
   const promoLink = typeof window !== "undefined" && myCode
     ? `${window.location.origin}/shop/${product.slug}?ref=${myCode}`
@@ -162,7 +162,7 @@ export default function ProductDetailPage() {
                 {myCode ? (
                   <>
                     <p className="font-heading font-bold text-lux-navy flex items-center gap-2"><Share2 className="h-4 w-4" /> Your promo link for this product</p>
-                    <p className="text-xs text-lux-text-light mt-1">Share it — you earn KES {Math.round(product.price * product.commissionRate).toLocaleString()} per sale after delivery.</p>
+                    <p className="text-xs text-lux-text-light mt-1">Share it — you earn KES {Math.ceil(product.price * product.commissionRate).toLocaleString()} per sale after delivery.</p>
                     <div className="mt-2 flex items-center gap-2 bg-white rounded-lg border px-3 py-2">
                       <code className="flex-1 text-xs truncate">{promoLink}</code>
                       <button onClick={copyPromo} className="flex h-8 w-8 items-center justify-center rounded-lg bg-lux-navy text-white">
@@ -197,7 +197,7 @@ export default function ProductDetailPage() {
                       )}
                       <p className="mt-2 font-semibold text-sm text-lux-navy line-clamp-2 min-h-[40px]">{r.name}</p>
                       <p className="font-bold text-lux-navy">KES {r.price.toLocaleString()}</p>
-                      <Badge className="mt-1 bg-green-100 text-green-800 border-green-200 text-[11px]">Earn KES {Math.round(r.price * r.commissionRate).toLocaleString()}</Badge>
+                      <Badge className="mt-1 bg-green-100 text-green-800 border-green-200 text-[11px]">Earn KES {Math.ceil(r.price * r.commissionRate).toLocaleString()}</Badge>
                     </CardContent>
                   </Card>
                 </Link>
