@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label"
 import { MpesaTillNote } from "@/components/mpesa-till-note"
 import { usePublicSettings } from "@/hooks/use-public-settings"
 import { rememberPendingSignup } from "@/lib/pending-signup"
+import { resolveRef } from "@/lib/referral"
 
 function RegisterForm() {
   const router = useRouter()
@@ -24,12 +25,11 @@ function RegisterForm() {
   const [refParam, setRefParam] = useState("")
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    const ref = params.get("ref") || localStorage.getItem("ref")
-    if (ref) {
-      setRefParam(ref)
-      localStorage.setItem("ref", ref)
-    }
+    // No ref link used -> no code shown. resolveRef only returns a code
+    // from the URL or a still-valid (30-day) stored attribution.
+    const ref = resolveRef()
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (ref) setRefParam(ref)
   }, [])
 
   const referralCode = refParam || form.referral
@@ -110,12 +110,7 @@ function RegisterForm() {
       </div>
 
       <Link href="/" className="flex items-center gap-3 mb-8">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-lux-navy shadow-lg shadow-lux-navy/20">
-          <span className="font-heading font-bold text-white text-xl">A</span>
-        </div>
-        <span className="font-heading font-bold text-2xl text-lux-navy">
-          Zuri<span className="text-lux-gold">Agency</span>
-        </span>
+        <img src="/logo.png" alt="Zuri Agency" className="h-12 w-auto object-contain" />
       </Link>
 
       <Card className="w-full max-w-lg border-lux-gold/20 shadow-2xl glass card-lift">

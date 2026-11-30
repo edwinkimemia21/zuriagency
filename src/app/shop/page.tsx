@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { resolveRef } from "@/lib/referral";
 
 type Product = {
   id: string;
@@ -38,15 +39,7 @@ export default function ShopPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
-  const [refCode, setRefCode] = useState(() => {
-    if (typeof window === "undefined") return "";
-    const params = new URLSearchParams(window.location.search);
-    return (params.get("ref") || localStorage.getItem("zuri_ref") || "").toUpperCase();
-  });
-
-  useEffect(() => {
-    if (refCode) localStorage.setItem("zuri_ref", refCode);
-  }, [refCode]);
+  const [refCode, setRefCode] = useState(() => resolveRef());
 
   useEffect(() => {
     const q = new URLSearchParams();

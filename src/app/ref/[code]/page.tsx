@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { useState, useEffect, use } from "react"
 import { useRouter } from "next/navigation"
+import { rememberRef, normalizeRef } from "@/lib/referral"
 
 export default function RefLanding({ params }: { params: Promise<{ code: string }> }) {
   const router = useRouter()
@@ -19,11 +20,13 @@ export default function RefLanding({ params }: { params: Promise<{ code: string 
   const { code: referralCode } = use(params)
 
   useEffect(() => {
-    if (!referralCode || referralCode === "undefined" || referralCode === "null") {
+    const code = normalizeRef(referralCode)
+    if (!code) {
       router.push("/register")
       return
     }
-    localStorage.setItem("ref", referralCode)
+    // Visiting a referral link starts a 30-day attribution window.
+    rememberRef(code)
   }, [referralCode, router])
 
   useEffect(() => {
@@ -82,12 +85,7 @@ export default function RefLanding({ params }: { params: Promise<{ code: string 
       </div>
 
       <div className="flex items-center gap-2 mb-6">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-lux-navy shadow-sm">
-          <span className="font-heading font-bold text-white text-sm">A</span>
-        </div>
-        <span className="font-heading font-bold text-lg text-lux-navy">
-          Zuri<span className="text-lux-gold">Agency</span>
-        </span>
+        <img src="/logo.png" alt="Zuri Agency" className="h-8 w-auto object-contain" />
       </div>
 
       {joinedToday > 0 && (

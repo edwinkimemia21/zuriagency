@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge"
 import { MpesaTillNote } from "@/components/mpesa-till-note"
 import { usePublicSettings } from "@/hooks/use-public-settings"
 import { rememberPendingSignup } from "@/lib/pending-signup"
+import { resolveRef } from "@/lib/referral"
 
 // --- Live activity mock ---
 const liveFeed = [
@@ -70,12 +71,9 @@ export default function OfferPage() {
   const [refCode, setRefCode] = useState("")
 
   useEffect(() => {
-    const p = new URLSearchParams(window.location.search)
-    const r = p.get("ref") || p.get("r") || localStorage.getItem("ref") || ""
-    if (r) {
-      setRefCode(r)
-      localStorage.setItem("ref", r)
-    }
+    const r = resolveRef()
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (r) setRefCode(r)
     // viewers jitter
     const iv = setInterval(() => setViewers(v => Math.max(14, Math.min(42, v + (Math.random() > 0.5 ? 1 : -1)))), 3000)
     // spots decrement slowly
@@ -160,8 +158,7 @@ export default function OfferPage() {
       <header className="bg-white border-b border-gray-100 sticky top-[36px] z-40">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-[56px] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-[#0F2847] flex items-center justify-center font-heading font-bold text-white">A</div>
-            <span className="font-heading font-bold text-[#0F2847]">Zuri<span className="text-[#D4AF37]">Agency</span></span>
+            <img src="/logo.png" alt="Zuri Agency" className="h-8 w-auto object-contain" />
             <Badge className="hidden sm:inline-flex ml-2 bg-green-50 text-green-700 border border-green-200 gap-1 text-[11px]"><span className="h-2 w-2 bg-green-500 rounded-full animate-pulse" /> LIVE PAYMENTS</Badge>
           </div>
           <div className="flex items-center gap-3">
@@ -756,8 +753,7 @@ export default function OfferPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
             <div className="flex items-center gap-2">
-              <div className="h-6 w-6 rounded bg-[#0F2847] flex items-center justify-center font-bold text-white text-xs">A</div>
-              <span className="font-bold text-[#0F2847]">ZuriAgency.co.ke</span>
+              <img src="/logo.png" alt="Zuri Agency" className="h-6 w-auto object-contain" />
               <span>© {new Date().getFullYear()} All rights reserved.</span>
             </div>
             <div className="flex items-center gap-4">

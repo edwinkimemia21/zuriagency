@@ -7,6 +7,7 @@ import { ShoppingCart, ShieldCheck, Truck, Copy, Check, Share2 } from "lucide-re
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { resolveRef } from "@/lib/referral";
 
 type Product = {
   id: string;
@@ -33,18 +34,14 @@ export default function ProductDetailPage() {
   const [related, setRelated] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [qty, setQty] = useState(1);
-  const [refCode, setRefCode] = useState(() => {
-    const fromUrl = searchParams.get("ref");
-    if (fromUrl) return fromUrl.toUpperCase();
-    if (typeof window !== "undefined") return (localStorage.getItem("zuri_ref") || "").toUpperCase();
-    return "";
-  });
+  const [refCode, setRefCode] = useState(() => resolveRef());
   const [myCode, setMyCode] = useState("");
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    if (refFromUrl) localStorage.setItem("zuri_ref", refFromUrl.toUpperCase());
-    else if (refCode) localStorage.setItem("zuri_ref", refCode);
+    // Re-resolve when navigating between products: URL wins, stored fills in.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setRefCode(resolveRef());
     fetch("/api/shop/stats")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {

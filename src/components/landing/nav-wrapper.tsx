@@ -39,10 +39,7 @@ export function NavWrapper() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
             <Link href="/" className="flex items-center gap-2 group">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-lux-navy font-heading font-bold text-white text-lg shadow-md shadow-lux-navy/20 group-hover:shadow-lg group-hover:shadow-lux-navy/30 transition-all group-hover:scale-105">A</div>
-              <span className="font-heading font-bold text-lg tracking-tight text-lux-navy">
-                Zuri<span className="text-lux-gold">Agency</span>
-              </span>
+              <img src="/logo.png" alt="Zuri Agency" className="h-9 w-auto object-contain transition-all group-hover:scale-105" />
             </Link>
 
             <nav className="hidden lg:flex items-center gap-7">

@@ -216,12 +216,7 @@ export default function LoginPage() {
       </div>
 
       <Link href="/" className="flex items-center gap-3 mb-8">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-lux-navy shadow-lg shadow-lux-navy/20">
-          <span className="font-heading font-bold text-white text-xl">A</span>
-        </div>
-        <span className="font-heading font-bold text-2xl text-lux-navy">
-          Zuri<span className="text-lux-gold">Agency</span>
-        </span>
+        <img src="/logo.png" alt="Zuri Agency" className="h-12 w-auto object-contain" />
       </Link>
 
       <Card className="w-full max-w-md border-lux-gold/20 shadow-2xl glass card-lift">

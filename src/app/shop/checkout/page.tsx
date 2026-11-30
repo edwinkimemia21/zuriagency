@@ -8,13 +8,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
+import { resolveRef } from "@/lib/referral";
 
 function CheckoutInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const productSlug = searchParams.get("product");
   const qtyParam = parseInt(searchParams.get("qty") || "1");
-  const refParam = searchParams.get("ref");
 
   const [items, setItems] = useState<{ slug: string; name: string; price: number; qty: number }[]>([]);
   const [loading, setLoading] = useState(true);
@@ -25,11 +25,11 @@ function CheckoutInner() {
   const [county, setCounty] = useState("Nairobi");
   const [town, setTown] = useState("");
   const [address, setAddress] = useState("");
-  const [refCode, setRefCode] = useState(() => refParam?.toUpperCase() || (typeof window !== "undefined" ? (localStorage.getItem("zuri_ref") || "") : ""));
+  const [refCode, setRefCode] = useState(() => resolveRef());
 
   useEffect(() => {
-    if (refParam) localStorage.setItem("zuri_ref", refParam.toUpperCase());
-    else if (refCode) localStorage.setItem("zuri_ref", refCode);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setRefCode(resolveRef());
 
     const load = async () => {
       if (!productSlug) {

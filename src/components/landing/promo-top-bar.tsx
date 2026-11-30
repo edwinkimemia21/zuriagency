@@ -5,6 +5,8 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Flame, Clock } from "lucide-react"
 
+import { resolveRef } from "@/lib/referral";
+
 function CountdownInline() {
   const [t, setT] = useState(14 * 3600 + 27 * 60 + 43)
   useEffect(() => {
@@ -29,12 +31,11 @@ export function PromoTopBar() {
   const [ref, setRef] = useState("")
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true)
-    try {
-      const p = new URLSearchParams(window.location.search)
-      const r = p.get("ref") || p.get("r") || localStorage.getItem("ref") || ""
-      if (r) setRef(r)
-    } catch {}
+    // URL-driven only: no stale code is resurrected, so the bar links
+    // plain /offer on direct visits.
+    setRef(resolveRef())
   }, [])
 
   const isDashboard = pathname.startsWith("/dashboard") || pathname.startsWith("/admin")
