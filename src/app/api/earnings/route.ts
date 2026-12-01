@@ -24,14 +24,14 @@ export async function GET(request: NextRequest) {
       dateFilter = new Date(now.getFullYear(), 0, 1)
     }
 
-    const commissionFilter: any = { userId: session.user.id }
+    const commissionFilter: any = { userId: session.user.id, status: { not: "cancelled" } }
     if (dateFilter) {
       commissionFilter.createdAt = { gte: dateFilter }
     }
 
     const [totalAgg, pendingAgg, paidAgg, lockedAgg, bonusAgg, referralCount, periodAgg, recentCommissions, pendingPayoutAgg, minPayoutSetting] = await Promise.all([
       db.commission.aggregate({
-        where: { userId: session.user.id },
+        where: { userId: session.user.id, status: { not: "cancelled" } },
         _sum: { amount: true },
       }),
       db.commission.aggregate({
