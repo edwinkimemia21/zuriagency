@@ -78,7 +78,6 @@ export default function OrderReceiptPage() {
         }
       })
       .catch(() => setError("Network error"));
-    // eslint-disable-next-line react-hooks/set-state-in-effect
   }, [orderNumber, phone]);
 
   // Poll M-Pesa status while the order is unpaid
