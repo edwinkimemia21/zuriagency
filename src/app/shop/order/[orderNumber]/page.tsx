@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Loader2, Printer, Smartphone, AlertCircle } from "lucide-react";
+import { CheckCircle2, Loader2, Printer, Smartphone, AlertCircle, XCircle } from "lucide-react";
 
 type OrderInfo = {
   orderNumber: string;
@@ -15,9 +15,32 @@ type OrderInfo = {
   deliveryFee: number;
   buyerName: string;
   buyerCounty?: string | null;
+  buyerPhone?: string;
+  paymentMethod?: string;
+  paymentRef?: string | null;
   createdAt: string;
   items: { name: string; quantity: number; price: number }[];
 };
+
+function Stamp({ status }: { status: string }) {
+  if (status === "cancelled") {
+    return (
+      <span className="inline-block rotate-[-6deg] rounded-lg border-4 border-red-600 px-4 py-1 font-heading text-xl font-extrabold uppercase tracking-widest text-red-600">
+        Cancelled
+      </span>
+    );
+  }
+  const paid = status !== "pending";
+  return (
+    <span
+      className={`inline-block rotate-[-6deg] rounded-lg border-4 px-4 py-1 font-heading text-xl font-extrabold uppercase tracking-widest ${
+        paid ? "border-green-600 text-green-600" : "border-amber-500 text-amber-500"
+      }`}
+    >
+      {paid ? "Paid" : "Not Paid"}
+    </span>
+  );
+}
 
 export default function OrderReceiptPage() {
   const params = useParams();
@@ -55,6 +78,7 @@ export default function OrderReceiptPage() {
         }
       })
       .catch(() => setError("Network error"));
+    // eslint-disable-next-line react-hooks/set-state-in-effect
   }, [orderNumber, phone]);
 
   // Poll M-Pesa status while the order is unpaid
@@ -118,32 +142,55 @@ export default function OrderReceiptPage() {
   const isPaid = data ? data.order.status !== "pending" && data.order.status !== "cancelled" : false;
 
   return (
-    <div className="min-h-screen bg-lux-cream">
-      <div className="mx-auto max-w-2xl px-4 py-10">
+    <div className="min-h-screen bg-lux-cream print:bg-white">
+      <style jsx global>{`
+        @media print {
+          .no-print {
+            display: none !important;
+          }
+          body {
+            background: #fff !important;
+          }
+          .invoice-card {
+            box-shadow: none !important;
+            border: 1px solid #e5e7eb !important;
+          }
+          * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+        }
+      `}</style>
+
+      <div className="mx-auto max-w-2xl px-4 py-10 print:max-w-none print:p-0">
         {error ? (
           <Card><CardContent className="p-8 text-center">{error} <Link href="/shop/track" className="underline ml-2">Track order</Link></CardContent></Card>
         ) : !data ? (
           <div className="text-center py-20">Loading receipt...</div>
         ) : (
           <>
-            <div className="text-center mb-6">
+            <div className="text-center mb-6 no-print">
               {isPaid ? (
                 <CheckCircle2 className="h-12 w-12 text-green-500 mx-auto" />
+              ) : data.order.status === "cancelled" ? (
+                <XCircle className="h-12 w-12 text-red-500 mx-auto" />
               ) : (
                 <Smartphone className="h-12 w-12 text-lux-gold mx-auto" />
               )}
               <h1 className="font-heading font-extrabold text-2xl text-lux-navy mt-2">
-                {isPaid ? "Payment Confirmed!" : "Complete Your Payment"}
+                {isPaid ? "Payment Confirmed!" : data.order.status === "cancelled" ? "Order Cancelled" : "Complete Your Payment"}
               </h1>
               <p className="text-sm text-lux-text-light">
                 {isPaid
                   ? "Show this receipt when picking up or receiving delivery."
-                  : "Enter your M-Pesa PIN on your phone to confirm this order."}
+                  : data.order.status === "cancelled"
+                    ? "This order was cancelled. No payment was collected."
+                    : "Enter your M-Pesa PIN on your phone to confirm this order."}
               </p>
             </div>
 
-            {!isPaid && (
-              <Card className="mb-4 border-lux-gold/30">
+            {!isPaid && data.order.status !== "cancelled" && (
+              <Card className="mb-4 border-lux-gold/30 no-print">
                 <CardContent className="p-4 sm:p-5">
                   {payState === "failed" ? (
                     <div className="flex items-start gap-3">
@@ -175,31 +222,94 @@ export default function OrderReceiptPage() {
               </Card>
             )}
 
-            <Card className="overflow-hidden">
-              <div className="bg-lux-navy text-white px-6 py-4">
-                <p className="font-heading font-bold">ZURI AGENCY — ELECTRONICS SHOP</p>
-                <p className="text-xs text-white/70">Nairobi, Kenya · Mon–Sat 8am–8pm · Receipt + Warranty included</p>
+            {/* ===== Invoice (this is what prints / saves to PDF) ===== */}
+            <Card className="invoice-card overflow-hidden border-0 shadow-2xl">
+              {/* Brand header */}
+              <div className="bg-gradient-to-r from-lux-navy-dark via-lux-navy to-lux-navy-dark px-6 py-5 text-white">
+                <div className="flex items-center justify-between gap-4">
+                  <img src="/logo.png" alt="Zuri Agency" className="h-10 w-auto object-contain brightness-0 invert" />
+                  <div className="text-right">
+                    <p className="font-heading text-lg font-extrabold tracking-wide text-lux-gold">INVOICE</p>
+                    <p className="text-xs text-white/70">{data.order.orderNumber}</p>
+                  </div>
+                </div>
+                <div className="mt-3 h-1 w-full rounded-full bg-gradient-to-r from-lux-gold via-lux-gold-light to-lux-gold" />
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-white/70">
+                  <span>Nairobi, Kenya · Mon–Sat 8am–8pm</span>
+                  <span>info@zuriagency.co.ke</span>
+                </div>
               </div>
-              <CardContent className="p-6 space-y-3 text-sm">
-                <div className="flex justify-between"><span className="text-lux-text-light">Order</span><strong>{data.order.orderNumber}</strong></div>
-                <div className="flex justify-between"><span className="text-lux-text-light">Date</span><span>{new Date(data.order.createdAt).toLocaleString()}</span></div>
-                <div className="flex justify-between"><span className="text-lux-text-light">Customer</span><span>{data.order.buyerName}</span></div>
-                <div className="flex justify-between"><span className="text-lux-text-light">Status</span><span className="uppercase font-bold">{data.order.status}</span></div>
-                <div className="border-t pt-3 space-y-1.5">
-                  {data.order.items.map((i, idx) => (
-                    <div key={idx} className="flex justify-between"><span>{i.name} × {i.quantity}</span><span>KES {(i.price * i.quantity).toLocaleString()}</span></div>
-                  ))}
+
+              <CardContent className="p-6 sm:p-8">
+                {/* Stamp + meta */}
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <Stamp status={data.order.status} />
+                  <div className="text-right text-sm">
+                    <p><span className="text-lux-text-light">Date: </span><strong>{new Date(data.order.createdAt).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}</strong></p>
+                    <p className="mt-0.5"><span className="text-lux-text-light">Status: </span><strong className="uppercase text-lux-navy">{data.order.status}</strong></p>
+                  </div>
                 </div>
-                <div className="border-t pt-3 space-y-1">
-                  <div className="flex justify-between"><span>Subtotal</span><span>KES {data.order.subtotal.toLocaleString()}</span></div>
-                  <div className="flex justify-between"><span>Delivery</span><span>KES {data.order.deliveryFee.toLocaleString()}</span></div>
-                  <div className="flex justify-between font-heading font-extrabold text-lg text-lux-navy"><span>Total</span><span>KES {data.order.total.toLocaleString()}</span></div>
+
+                {/* Bill to */}
+                <div className="mt-5 grid gap-4 rounded-xl border border-lux-gold/20 bg-lux-gold-pale/50 p-4 sm:grid-cols-2">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-lux-gold-dark">Billed To</p>
+                    <p className="mt-1 font-heading font-bold text-lux-navy">{data.order.buyerName}</p>
+                    {data.order.buyerCounty && <p className="text-xs text-lux-text-light">{data.order.buyerCounty}</p>}
+                  </div>
+                  <div className="sm:text-right">
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-lux-gold-dark">Payment</p>
+                    <p className="mt-1 text-sm font-semibold text-lux-navy">
+                      {(data.order.paymentMethod || "mpesa").toUpperCase()} · M-Pesa STK
+                    </p>
+                    <p className="text-xs text-lux-text-light">
+                      {data.order.paymentRef ? `Ref: ${data.order.paymentRef}` : "Awaiting confirmation"}
+                    </p>
+                  </div>
                 </div>
-                <p className="text-xs text-lux-text-light bg-gray-50 rounded-lg p-3">
-                  7-day replacement for dead-on-arrival + manufacturer warranty (12–24 months). Keep this order number for warranty claims. Support: info@zuriagency.co.ke Mon–Sat 8am–8pm.
+
+                {/* Items */}
+                <div className="mt-5 overflow-hidden rounded-xl border border-gray-200">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="bg-lux-navy text-left text-xs uppercase tracking-wider text-white">
+                        <th className="px-4 py-3 font-semibold">Item</th>
+                        <th className="px-4 py-3 text-center font-semibold">Qty</th>
+                        <th className="px-4 py-3 text-right font-semibold">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.order.items.map((i, idx) => (
+                        <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-lux-cream/60"}>
+                          <td className="px-4 py-3 font-medium text-lux-navy">{i.name}</td>
+                          <td className="px-4 py-3 text-center text-lux-text-light">× {i.quantity}</td>
+                          <td className="px-4 py-3 text-right font-semibold">KES {(i.price * i.quantity).toLocaleString()}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Totals */}
+                <div className="ml-auto mt-4 w-full max-w-xs space-y-1.5 text-sm">
+                  <div className="flex justify-between"><span className="text-lux-text-light">Subtotal</span><span className="font-semibold">KES {data.order.subtotal.toLocaleString()}</span></div>
+                  <div className="flex justify-between"><span className="text-lux-text-light">Delivery</span><span className="font-semibold">KES {data.order.deliveryFee.toLocaleString()}</span></div>
+                  <div className="flex justify-between rounded-lg bg-lux-navy px-3 py-2.5 font-heading text-base font-extrabold text-white">
+                    <span>Total</span><span className="text-lux-gold">KES {data.order.total.toLocaleString()}</span>
+                  </div>
+                </div>
+
+                <p className="mt-5 rounded-lg bg-gray-50 p-3 text-xs leading-relaxed text-lux-text-light">
+                  7-day replacement for dead-on-arrival + manufacturer warranty (12–24 months). Keep order number <strong>{data.order.orderNumber}</strong> for warranty claims. Support: info@zuriagency.co.ke Mon–Sat 8am–8pm.
                 </p>
-                <div className="flex gap-3 pt-2">
-                  <Button onClick={() => window.print()} variant="outline" className="flex-1"><Printer className="h-4 w-4 mr-2" /> Print Receipt</Button>
+
+                <div className="mt-4 flex items-center justify-between border-t-2 border-dashed border-gray-200 pt-4 text-[11px] text-gray-400">
+                  <span>Generated by Zuri Agency Electronics Shop</span>
+                  <span>Thank you for shopping with us!</span>
+                </div>
+
+                <div className="no-print mt-5 flex gap-3">
+                  <Button onClick={() => window.print()} variant="outline" className="flex-1"><Printer className="h-4 w-4 mr-2" /> Print / Save PDF</Button>
                   <Link href="/shop/track" className="flex-1"><Button className="w-full bg-lux-navy text-white">Track Order</Button></Link>
                 </div>
               </CardContent>
